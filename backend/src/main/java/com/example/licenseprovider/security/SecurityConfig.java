@@ -23,11 +23,7 @@ import java.util.List;
 
 @Configuration
 @EnableWebSecurity
-
 public class SecurityConfig {
-
-    @Autowired
-    private CustomUserDetailsService customUserDetailsService;
 
     @Autowired
     private JwtAuthenticationEntryPoint unauthorizedHandler;
@@ -48,37 +44,40 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
-
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
-
                 .csrf(csrf -> csrf.disable())
                 .exceptionHandling(ex -> ex.authenticationEntryPoint(unauthorizedHandler))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/**","/api/admin/check", "/api/register", "/api/login","/login","/index.html", "/static/**", "/*.ico", "/*.png", "/","/register").permitAll()
-                        .requestMatchers("/api/licenses/validate").permitAll()
+                        .requestMatchers(
+                                "/",
+                                "/lv/**",
+                                "/api/**"
+                                , "/login"
+                                , "/index.html"
+                                , "/static/**"
+                                , "/*.ico"
+                                , "/*.png"
+                                , "/register"
+                                ,"/manifest.json",
+                                "/**"
+                        ).permitAll()
                         .anyRequest().authenticated()
                 );
-
         http.addFilterBefore(jwtTokenFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }
 
     @Bean
-
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
 
-
-        configuration.setAllowedOrigins(List.of("http://localhost:9292"));
-
-
+        configuration.addAllowedOriginPattern("*");
+//        configuration.setAllowedOrigins(List.of("http://localhost:9292/", "http://localhost:8182/","https://client-nishgrid.co.in/","http://localhost:9393/"));
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
-
-               configuration.setAllowedHeaders(List.of("Authorization", "Content-Type", "Origin", "Accept"));
-
-
+        configuration.setAllowedHeaders(List.of("Authorization", "Content-Type", "Origin", "Accept"));
+        configuration.setExposedHeaders(List.of("Authorization"));
         configuration.setAllowCredentials(true);
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();

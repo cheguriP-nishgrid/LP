@@ -14,7 +14,7 @@ export const AuthProvider = ({ children }) => {
         const initializeAuth = async () => {
             try {
                 setLoading(true);
-                // 1. Check admin registration status
+
                 const checkResponse = await api.get('/admin/check');
                 setIsAdminRegistered(checkResponse.data.exists);
 
